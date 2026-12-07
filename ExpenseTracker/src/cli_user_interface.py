@@ -33,7 +33,7 @@ class CLIUserInterface:
             self.create_expense_entry(self.expense_file)
 
         elif choice == "2":
-            self.tracker.filter_expenses()
+            self.filter_expenses()
 
         elif choice == "3":
             self.expense_file = self.choose_expense_file()
@@ -89,3 +89,41 @@ class CLIUserInterface:
             f"in category: {entry_category} "
             f"on date: {entry_date}"
         )
+    def filter_expenses(self):
+        print("1. Filter by date")
+        print("2. Filter by category")
+        print("3. Filter by date and category")
+
+        choice = input("Choose a filter option: ")
+
+        search_date = None
+        search_category = None
+
+        if choice == "1":
+            search_date = input("Enter date (YYYY-MM-DD): ")
+
+        elif choice == "2":
+            search_category = input("Enter category: ").strip()
+
+        elif choice == "3":
+            search_date = input("Enter date (YYYY-MM-DD): ")
+            search_category = input("Enter category: ").strip()
+
+        else:
+            print("Invalid choice.")
+            return
+
+        expenses = self.tracker.filter_expenses(
+            search_date, search_category
+        )
+
+        if not expenses:
+            print("No matching expenses found.")
+            return
+
+        for expense in expenses:
+            print(
+                f'{expense["date"]} | '
+                f'{expense["expense"]} | '
+                f'{expense["category"]}'
+            )

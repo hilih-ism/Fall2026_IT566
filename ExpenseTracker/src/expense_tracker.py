@@ -1,5 +1,4 @@
 import datetime
-from filter_expenses import filter_expenses
 from export_to_csv import export_to_csv
 from persistence.file_persister import FilePersister
 
@@ -34,8 +33,27 @@ class ExpenseTracker:
 
         self.persister.save_expense(filepath, expense_entry)
 
-    def filter_expenses(self):
-        filter_expenses()
+    def filter_expenses(self, search_date=None, search_category=None):
+        expense_folder = self.persister.get_expense_folder()
+        expenses = self.persister.load_all_expenses(expense_folder)
+
+        matching_expenses = []
+
+        for expense in expenses:
+            date_matches = (
+                search_date is None
+                or expense["date"] == search_date
+            )
+
+            category_matches = (
+                search_category is None
+                or expense["category"].lower() == search_category.lower()
+            )
+
+            if date_matches and category_matches:
+                matching_expenses.append(expense)
+
+        return matching_expenses
 
     def export_expenses(self, filepath):
         expenses = self.persister.load_expenses(filepath)
