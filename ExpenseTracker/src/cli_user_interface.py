@@ -1,4 +1,3 @@
-from tracking import choose_expense_file
 from expense_tracker import ExpenseTracker
 
 
@@ -8,10 +7,7 @@ class CLIUserInterface:
         self.expense_file = None
         self.tracker = ExpenseTracker()
 
-
     def start(self):
-        self.expense_file = choose_expense_file()
-
         while True:
             self.print_menu()
             choice = input("Choose an option: ")
@@ -22,7 +18,7 @@ class CLIUserInterface:
 
     def print_menu(self):
         print()
-        print(f"Current file: {self.expense_file}")
+        print(f"Current file: {self.expense_file or 'Not selected'}")
         print("1. Enter new expenses")
         print("2. Filter expenses")
         print("3. Change expense file")
@@ -31,14 +27,65 @@ class CLIUserInterface:
 
     def process_choice(self, choice):
         if choice == "1":
-            self.tracker.add_expense(self.expense_file)
+            if self.expense_file is None:
+                self.expense_file = self.choose_expense_file()
+
+            self.create_expense_entry(self.expense_file)
+
         elif choice == "2":
             self.tracker.filter_expenses()
+
         elif choice == "3":
-            self.expense_file = choose_expense_file()
+            self.expense_file = self.choose_expense_file()
+
         elif choice == "4":
-            self.tracker.export_expenses(self.expense_file)
+            filepath = self.choose_expense_file()
+            self.tracker.export_expenses(filepath)
+
         elif choice == "5":
             print("Exiting application.")
+
         else:
             print("Invalid choice.")
+
+    def choose_expense_file(self):
+        filename = input("Enter expense file name: ")
+        return self.tracker.get_filepath(filename)
+
+    def create_expense_entry(self, filepath):
+        while True:
+            try:
+                entry_expense = self.tracker.validate_expense(
+                    input("Enter your expense: ")
+                )
+                break
+            except ValueError:
+                print("Invalid expense. Enter a whole number.")
+
+        while True:
+            try:
+                entry_category = self.tracker.validate_category(
+                    input("Choose a category: ")
+                )
+                break
+            except ValueError:
+                print("Category cannot be empty.")
+
+        while True:
+            try:
+                entry_date = self.tracker.validate_date(
+                    input("Enter date (YYYY-MM-DD): ")
+                )
+                break
+            except ValueError:
+                print("Invalid date. Use YYYY-MM-DD.")
+
+        self.tracker.add_expense(
+            filepath, entry_expense, entry_category, entry_date
+        )
+
+        print(
+            f"Added expense: {entry_expense} "
+            f"in category: {entry_category} "
+            f"on date: {entry_date}"
+        )

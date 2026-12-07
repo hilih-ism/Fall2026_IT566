@@ -23,14 +23,33 @@ class FilePersister:
 
         with open(filepath, "w") as expense_file:
             json.dump(expenses, expense_file, indent=4)
-    
+
     def load_all_expenses(self, expense_folder):
         all_expenses = []
 
         for filename in os.listdir(expense_folder):
             if filename.endswith(".json"):
-               filepath = os.path.join(expense_folder, filename)
-               expenses = self.load_expenses(filepath)
-               all_expenses.extend(expenses)
+                filepath = os.path.join(expense_folder, filename)
+                expenses = self.load_expenses(filepath)
+                all_expenses.extend(expenses)
 
         return all_expenses
+
+    def get_expense_folder(self):
+        project_dir = os.path.dirname(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        )
+
+        expense_folder = os.path.join(
+            project_dir, "data", "JSONExpenseFiles"
+        )
+
+        os.makedirs(expense_folder, exist_ok=True)
+
+        return expense_folder
+
+    def get_filepath(self, filename):
+        if not filename.endswith(".json"):
+            filename += ".json"
+
+        return os.path.join(self.get_expense_folder(), filename)

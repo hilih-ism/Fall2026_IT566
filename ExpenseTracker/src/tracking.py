@@ -1,6 +1,6 @@
 import datetime
-import json
 import os
+from persistence.file_persister import FilePersister
 
 
 def choose_expense_file():
@@ -11,9 +11,10 @@ def choose_expense_file():
 
     project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     expense_folder = os.path.join(project_dir, "data", "JSONExpenseFiles")
-    
+
     os.makedirs(expense_folder, exist_ok=True)
     filepath = os.path.join(expense_folder, filename)
+
     return filepath
 
 
@@ -48,19 +49,8 @@ def create_expense_entry(filepath):
         "category": entry_category
     }
 
-    if os.path.exists(filepath):
-        with open(filepath, "r") as expense_file:
-            expenses = json.load(expense_file)
-
-        if isinstance(expenses, dict):
-            expenses = [expenses]
-    else:
-        expenses = []
-
-    expenses.append(expense_entry)
-
-    with open(filepath, "w") as expense_file:
-        json.dump(expenses, expense_file, indent=4)
+    persister = FilePersister()
+    persister.save_expense(filepath, expense_entry)
 
     print(
         f"Added expense: {entry_expense} "
