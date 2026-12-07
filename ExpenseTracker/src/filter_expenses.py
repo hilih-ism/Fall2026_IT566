@@ -1,4 +1,3 @@
-import json
 import os
 from persistence.file_persister import FilePersister
 
@@ -34,23 +33,23 @@ def filter_expenses():
     found = False
 
     for expense in expenses:
-          date_matches = (
-        search_date is None
-        or expense["date"] == search_date
-    )
-
-    category_matches = (
-        search_category is None
-        or expense["category"].lower() == search_category.lower()
-    )
-
-    if date_matches and category_matches:
-        print(
-            f'{expense["date"]} | '
-            f'{expense["expense"]} | '
-            f'{expense["category"]}'
+        date_matches = (
+            search_date is None
+            or expense["date"] == search_date
         )
-        found = True
+
+        category_matches = (
+            search_category is None
+            or expense["category"].lower() == search_category.lower()
+        )
+
+        if date_matches and category_matches:
+            print(
+                f'{expense["date"]} | '
+                f'{expense["expense"]} | '
+                f'{expense["category"]}'
+            )
+            found = True
 
     if not found:
-       print("No matching expenses found.")
+        print("No matching expenses found.")
