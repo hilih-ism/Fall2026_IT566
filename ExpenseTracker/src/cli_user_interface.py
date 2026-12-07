@@ -40,7 +40,12 @@ class CLIUserInterface:
 
         elif choice == "4":
             filepath = self.choose_expense_file()
-            self.tracker.export_expenses(filepath)
+            csv_filepath = self.tracker.export_expenses(filepath)
+
+            if csv_filepath is None:
+                print("No expenses to export.")
+            else:
+                print(f"Expenses exported to {csv_filepath}")
 
         elif choice == "5":
             print("Exiting application.")

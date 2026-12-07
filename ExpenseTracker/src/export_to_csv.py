@@ -22,4 +22,4 @@ def export_to_csv(expenses, filename):
         writer.writeheader()
         writer.writerows(expenses)
 
-    print(f"Expenses exported to {csv_filepath}")
+    return csv_filepath

@@ -59,7 +59,5 @@ class ExpenseTracker:
         expenses = self.persister.load_expenses(filepath)
 
         if not expenses:
-            print("No expenses to export.")
-            return
-
-        export_to_csv(expenses, filepath)
+            return None
+        return export_to_csv(expenses, filepath)
