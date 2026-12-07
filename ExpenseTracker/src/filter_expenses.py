@@ -1,9 +1,10 @@
 import json
 import os
-
+from persistence.file_persister import FilePersister
 
 def filter_expenses():
-    expense_folder = "ExpenseFiles"
+    project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    expense_folder = os.path.join(project_dir, "data", "JSONExpenseFiles")
 
     print("1. Filter by date")
     print("2. Filter by category")
@@ -28,36 +29,28 @@ def filter_expenses():
         print("Invalid choice.")
         return
 
+    persister = FilePersister()
+    expenses = persister.load_all_expenses(expense_folder)
     found = False
 
-    for filename in os.listdir(expense_folder):
-        if filename.endswith(".json"):
-            filepath = os.path.join(expense_folder, filename)
+    for expense in expenses:
+          date_matches = (
+        search_date is None
+        or expense["date"] == search_date
+    )
 
-            with open(filepath, "r") as expense_file:
-                expenses = json.load(expense_file)
-                if isinstance(expenses, dict):
-                    expenses = [expenses]
+    category_matches = (
+        search_category is None
+        or expense["category"].lower() == search_category.lower()
+    )
 
-            for expense in expenses:
-                date_matches = (
-                    search_date is None
-                    or expense["date"] == search_date
-                )
-
-                category_matches = (
-                    search_category is None
-                    or expense["category"].lower()
-                    == search_category.lower()
-                )
-
-                if date_matches and category_matches:
-                    print(
-                        f'{expense["date"]} | '
-                        f'{expense["expense"]} | '
-                        f'{expense["category"]}'
-                    )
-                    found = True
+    if date_matches and category_matches:
+        print(
+            f'{expense["date"]} | '
+            f'{expense["expense"]} | '
+            f'{expense["category"]}'
+        )
+        found = True
 
     if not found:
-        print("No matching expenses found.")
+       print("No matching expenses found.")

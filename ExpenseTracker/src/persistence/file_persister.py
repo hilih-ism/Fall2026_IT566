@@ -23,3 +23,14 @@ class FilePersister:
 
         with open(filepath, "w") as expense_file:
             json.dump(expenses, expense_file, indent=4)
+    
+    def load_all_expenses(self, expense_folder):
+        all_expenses = []
+
+        for filename in os.listdir(expense_folder):
+            if filename.endswith(".json"):
+               filepath = os.path.join(expense_folder, filename)
+               expenses = self.load_expenses(filepath)
+               all_expenses.extend(expenses)
+
+        return all_expenses
