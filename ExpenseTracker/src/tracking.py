@@ -10,13 +10,10 @@ def choose_expense_file():
         filename += ".json"
 
     project_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-
     expense_folder = os.path.join(project_dir, "data", "JSONExpenseFiles")
-
+    
     os.makedirs(expense_folder, exist_ok=True)
-
     filepath = os.path.join(expense_folder, filename)
-
     return filepath
 
 
