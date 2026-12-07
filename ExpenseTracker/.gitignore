@@ -1,0 +1,11 @@
+# Generated expense files
+data/
+JSONExpenseFiles/
+CsvExpenseFiles/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
