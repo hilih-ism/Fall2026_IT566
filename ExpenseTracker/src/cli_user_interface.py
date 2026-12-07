@@ -1,13 +1,13 @@
 from tracking import choose_expense_file
-from tracking import create_expense_entry
-from filter_expenses import filter_expenses
-from export_to_csv import export_to_csv
+from expense_tracker import ExpenseTracker
 
 
 class CLIUserInterface:
 
     def __init__(self):
         self.expense_file = None
+        self.tracker = ExpenseTracker()
+
 
     def start(self):
         self.expense_file = choose_expense_file()
@@ -31,19 +31,14 @@ class CLIUserInterface:
 
     def process_choice(self, choice):
         if choice == "1":
-            create_expense_entry(self.expense_file)
-
+            self.tracker.add_expense(self.expense_file)
         elif choice == "2":
-            filter_expenses()
-
+            self.tracker.filter_expenses()
         elif choice == "3":
             self.expense_file = choose_expense_file()
-
         elif choice == "4":
-            export_to_csv(self.expense_file)
-
+            self.tracker.export_expenses(self.expense_file)
         elif choice == "5":
             print("Exiting application.")
-
         else:
             print("Invalid choice.")
