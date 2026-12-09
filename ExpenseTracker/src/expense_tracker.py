@@ -1,12 +1,12 @@
 import datetime
 from export_to_csv import export_to_csv
-from persistence.file_persister import FilePersister
+from persistence.persistence_wrapper import PersistenceWrapper
 
 
 class ExpenseTracker:
 
-    def __init__(self):
-        self.persister = FilePersister()
+    def __init__(self, persister: PersistenceWrapper):
+        self.persister = persister
 
     def get_filepath(self, filename):
         return self.persister.get_filepath(filename)

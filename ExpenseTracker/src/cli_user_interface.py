@@ -3,9 +3,9 @@ from expense_tracker import ExpenseTracker
 
 class CLIUserInterface:
 
-    def __init__(self):
+    def __init__(self, tracker):
         self.expense_file = None
-        self.tracker = ExpenseTracker()
+        self.tracker = tracker
 
     def start(self):
         while True:
