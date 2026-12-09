@@ -1,8 +1,9 @@
 import json
 import os
+from persistence.persistence_wrapper import PersistenceWrapper
 
 
-class FilePersister:
+class FilePersister(PersistenceWrapper):
 
     def load_expenses(self, filepath):
         if os.path.exists(filepath):
@@ -24,7 +25,8 @@ class FilePersister:
         with open(filepath, "w") as expense_file:
             json.dump(expenses, expense_file, indent=4)
 
-    def load_all_expenses(self, expense_folder):
+    def load_all_expenses(self):
+        expense_folder = self.get_expense_folder()
         all_expenses = []
 
         for filename in os.listdir(expense_folder):

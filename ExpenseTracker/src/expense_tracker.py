@@ -34,8 +34,7 @@ class ExpenseTracker:
         self.persister.save_expense(filepath, expense_entry)
 
     def filter_expenses(self, search_date=None, search_category=None):
-        expense_folder = self.persister.get_expense_folder()
-        expenses = self.persister.load_all_expenses(expense_folder)
+        expenses = self.persister.load_all_expenses()
 
         matching_expenses = []
 
