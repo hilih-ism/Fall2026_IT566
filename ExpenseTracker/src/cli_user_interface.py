@@ -7,6 +7,7 @@ class CLIUserInterface:
         self.expense_file = None
         self.tracker = tracker
 
+
     def start(self):
         while True:
             self.print_menu()
@@ -15,6 +16,7 @@ class CLIUserInterface:
 
             if choice == "5":
                 break
+
 
     def print_menu(self):
         print()
@@ -25,12 +27,16 @@ class CLIUserInterface:
         print("4. Export a file to CSV format")
         print("5. Exit")
 
+
     def process_choice(self, choice):
         if choice == "1":
-            if self.expense_file is None:
-                self.expense_file = self.choose_expense_file()
+            storage = self.choose_storage()
 
-            self.create_expense_entry(self.expense_file)
+            if storage in ("file", "both"):
+                if self.expense_file is None:
+                    self.expense_file = self.choose_expense_file()
+
+            self.create_expense_entry(self.expense_file, storage)
 
         elif choice == "2":
             self.filter_expenses()
@@ -53,11 +59,13 @@ class CLIUserInterface:
         else:
             print("Invalid choice.")
 
+
     def choose_expense_file(self):
         filename = input("Enter expense file name: ")
         return self.tracker.get_filepath(filename)
 
-    def create_expense_entry(self, filepath):
+
+    def create_expense_entry(self, filepath, storage):
         while True:
             try:
                 entry_expense = self.tracker.validate_expense(
@@ -86,14 +94,21 @@ class CLIUserInterface:
                 print("Invalid date. Use YYYY-MM-DD.")
 
         self.tracker.add_expense(
-            filepath, entry_expense, entry_category, entry_date
+            filepath,
+            entry_expense,
+            entry_category,
+            entry_date,
+            storage
         )
 
         print(
             f"Added expense: {entry_expense} "
             f"in category: {entry_category} "
-            f"on date: {entry_date}"
+            f"on date: {entry_date} "
+            f"using storage: {storage}"
         )
+
+
     def filter_expenses(self):
         print("1. Filter by date")
         print("2. Filter by category")
@@ -132,3 +147,24 @@ class CLIUserInterface:
                 f'{expense["expense"]} | '
                 f'{expense["category"]}'
             )
+
+
+    def choose_storage(self):
+        while True:
+            print("1. JSON file")
+            print("2. MySQL database")
+            print("3. Both")
+
+            choice = input("Choose storage method: ")
+
+            if choice == "1":
+                return "file"
+
+            elif choice == "2":
+                return "database"
+
+            elif choice == "3":
+                return "both"
+
+            else:
+                print("Invalid choice.")

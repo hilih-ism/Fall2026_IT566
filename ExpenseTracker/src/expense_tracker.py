@@ -5,11 +5,12 @@ from persistence.persistence_wrapper import PersistenceWrapper
 
 class ExpenseTracker:
 
-    def __init__(self, persister: PersistenceWrapper):
-        self.persister = persister
+    def __init__(self, file_persister, mysql_persister):
+        self.file_persister = file_persister
+        self.mysql_persister = mysql_persister
 
     def get_filepath(self, filename):
-        return self.persister.get_filepath(filename)
+        return self.file_persister.get_filepath(filename)
 
     def validate_expense(self, expense):
         return int(expense)
@@ -24,17 +25,30 @@ class ExpenseTracker:
         datetime.datetime.strptime(date, "%Y-%m-%d")
         return date
 
-    def add_expense(self, filepath, expense, category, date):
+    def add_expense(self, filepath, expense, category, date,
+                    storage="file"):
+
         expense_entry = {
             "date": self.validate_date(date),
             "expense": self.validate_expense(expense),
             "category": self.validate_category(category)
         }
 
-        self.persister.save_expense(filepath, expense_entry)
+        if storage not in ("file", "database", "both"):
+            raise ValueError("Invalid storage method.")
+
+        if storage in ("file", "both"):
+            self.file_persister.save_expense(
+                filepath, expense_entry
+            )
+
+        if storage in ("database", "both"):
+            self.mysql_persister.save_expense(
+                None, expense_entry
+            )
 
     def filter_expenses(self, search_date=None, search_category=None):
-        expenses = self.persister.load_all_expenses()
+        expenses = self.file_persister.load_all_expenses()
 
         matching_expenses = []
 
@@ -55,7 +69,7 @@ class ExpenseTracker:
         return matching_expenses
 
     def export_expenses(self, filepath):
-        expenses = self.persister.load_expenses(filepath)
+        expenses = self.file_persister.load_expenses(filepath)
 
         if not expenses:
             return None

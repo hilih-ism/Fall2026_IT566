@@ -20,8 +20,9 @@ def main():
 
     config = load_config(args.config)
 
-    persister = FilePersister()
-    tracker = ExpenseTracker(persister)
+    file_persister = FilePersister()
+    mysql_persister = MySQLPersister(config)
+    tracker = ExpenseTracker(file_persister, mysql_persister)  # Initialize with both persisters
     app = CLIUserInterface(tracker)
     app.start()
 
