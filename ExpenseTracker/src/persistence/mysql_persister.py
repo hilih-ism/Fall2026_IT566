@@ -61,7 +61,32 @@ class MySQLPersister(PersistenceWrapper):
             connection.close()
 
     def load_expenses(self, filepath):
-        raise NotImplementedError
-
+            return self.load_all_expenses()
+    
     def load_all_expenses(self):
-        raise NotImplementedError
+        connection = self.connect()
+
+        try:
+            cursor = connection.cursor(dictionary=True)
+
+            cursor.execute(
+                """
+                SELECT
+                    e.expense_date AS date,
+                    e.amount AS expense,
+                    c.category_name AS category
+                FROM expenses e
+                INNER JOIN categories c
+                ON e.category_id = c.category_id
+                """
+            )
+
+            expenses = cursor.fetchall()
+
+            for expense in expenses:
+                expense["date"] = expense["date"].isoformat()
+
+            return expenses
+
+        finally:
+            connection.close()
