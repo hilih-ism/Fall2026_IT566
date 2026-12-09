@@ -1,1 +1,6 @@
 *.sh text eol=lf
+*.py text eol=lf
+*.sql text eol=lf
+*.yaml text eol=lf
+Pipfile text eol=lf
+Pipfile.lock text eol=lf
