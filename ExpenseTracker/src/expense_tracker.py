@@ -1,7 +1,7 @@
 import datetime
 from export_to_csv import export_to_csv
 from persistence.persistence_wrapper import PersistenceWrapper
-
+import mysql.connector
 
 class ExpenseTracker:
 
@@ -43,12 +43,27 @@ class ExpenseTracker:
             )
 
         if storage in ("database", "both"):
-            self.mysql_persister.save_expense(
-                None, expense_entry
-            )
+            try:
+                self.mysql_persister.save_expense(
+                    None, expense_entry
+                )
 
-    def filter_expenses(self, search_date=None, search_category=None):
-        expenses = self.file_persister.load_all_expenses()
+            except mysql.connector.Error as error:
+                if storage == "both":
+                    raise RuntimeError(
+                        "Expense saved to JSON, but database "
+                        f"saving failed: {error}"
+                    ) from error
+
+                raise
+
+    def filter_expenses(self, search_date=None,
+                        search_category=None, storage="file"):
+    
+        if storage == "database":
+            expenses = self.mysql_persister.load_all_expenses()
+        else:
+            expenses = self.file_persister.load_all_expenses()
 
         matching_expenses = []
 
@@ -60,7 +75,8 @@ class ExpenseTracker:
 
             category_matches = (
                 search_category is None
-                or expense["category"].lower() == search_category.lower()
+                or expense["category"].lower()
+                == search_category.lower()
             )
 
             if date_matches and category_matches:
@@ -68,9 +84,13 @@ class ExpenseTracker:
 
         return matching_expenses
 
-    def export_expenses(self, filepath):
-        expenses = self.file_persister.load_expenses(filepath)
+    def export_expenses(self, filepath, storage="file"):
+        if storage == "database":
+            expenses = self.mysql_persister.load_all_expenses()
+        else:
+            expenses = self.file_persister.load_expenses(filepath)
 
         if not expenses:
             return None
+
         return export_to_csv(expenses, filepath)

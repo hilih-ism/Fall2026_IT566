@@ -1,5 +1,6 @@
 from expense_tracker import ExpenseTracker
-
+import json
+import mysql.connector
 
 class CLIUserInterface:
 
@@ -12,7 +13,30 @@ class CLIUserInterface:
         while True:
             self.print_menu()
             choice = input("Choose an option: ")
-            self.process_choice(choice)
+
+            try:
+                self.process_choice(choice)
+
+            except mysql.connector.Error as error:
+                print(f"Database error: {error}")
+
+            except FileNotFoundError:
+                print("The selected file was not found.")
+
+            except PermissionError:
+                print("Permission denied when accessing the file.")
+
+            except json.JSONDecodeError:
+                print("The selected JSON file contains invalid data.")
+
+            except OSError as error:
+                print(f"File operation failed: {error}")
+
+            except ValueError as error:
+                print(f"Invalid input: {error}")
+
+            except RuntimeError as error:
+                print(error)
 
             if choice == "5":
                 break
@@ -24,7 +48,7 @@ class CLIUserInterface:
         print("1. Enter new expenses")
         print("2. Filter expenses")
         print("3. Change expense file")
-        print("4. Export a file to CSV format")
+        print("4. Export expenses to CSV format")
         print("5. Exit")
 
 
@@ -45,8 +69,17 @@ class CLIUserInterface:
             self.expense_file = self.choose_expense_file()
 
         elif choice == "4":
-            filepath = self.choose_expense_file()
-            csv_filepath = self.tracker.export_expenses(filepath)
+            storage = self.choose_source()
+
+            if storage == "file":
+                filepath = self.choose_expense_file()
+
+            else:
+                filepath = "database_expenses.json"
+
+            csv_filepath = self.tracker.export_expenses(
+                filepath, storage
+            )
 
             if csv_filepath is None:
                 print("No expenses to export.")
@@ -110,6 +143,7 @@ class CLIUserInterface:
 
 
     def filter_expenses(self):
+        storage = self.choose_source()
         print("1. Filter by date")
         print("2. Filter by category")
         print("3. Filter by date and category")
@@ -134,7 +168,7 @@ class CLIUserInterface:
             return
 
         expenses = self.tracker.filter_expenses(
-            search_date, search_category
+            search_date, search_category, storage
         )
 
         if not expenses:
@@ -165,6 +199,22 @@ class CLIUserInterface:
 
             elif choice == "3":
                 return "both"
+
+            else:
+                print("Invalid choice.")
+    
+    def choose_source(self):
+        while True:
+            print("1. JSON file")
+            print("2. MySQL database")
+
+            choice = input("Choose expense source: ")
+
+            if choice == "1":
+                return "file"
+
+            elif choice == "2":
+                return "database"
 
             else:
                 print("Invalid choice.")
