@@ -3,6 +3,7 @@ from config_loader import load_config
 from cli_user_interface import CLIUserInterface
 from expense_tracker import ExpenseTracker
 from persistence.file_persister import FilePersister
+from persistence.mysql_persister import MySQLPersister
 
 
 def main():

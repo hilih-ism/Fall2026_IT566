@@ -11,7 +11,54 @@ class MySQLPersister(PersistenceWrapper):
         return mysql.connector.connect(**self.config)
 
     def save_expense(self, filepath, expense_entry):
-        raise NotImplementedError
+        connection = self.connect()
+
+        try:
+            cursor = connection.cursor()
+
+            # Insert category if it does not exist
+            cursor.execute(
+                """
+                INSERT INTO categories (category_name)
+                VALUES (%s)
+                ON DUPLICATE KEY UPDATE category_id = category_id
+                """,
+                (expense_entry["category"],)
+            )
+
+            # Retrieve category ID
+            cursor.execute(
+                """
+                SELECT category_id FROM categories
+                WHERE category_name = %s
+                """,
+                (expense_entry["category"],)
+            )
+
+            category_id = cursor.fetchone()[0]
+
+            # Insert expense
+            cursor.execute(
+                """
+                INSERT INTO expenses
+                (expense_date, amount, category_id)
+                VALUES (%s, %s, %s)
+                """,
+                (
+                    expense_entry["date"],
+                    expense_entry["expense"],
+                    category_id
+                )
+            )
+
+            connection.commit()
+
+        except mysql.connector.Error:
+            connection.rollback()
+            raise
+
+        finally:
+            connection.close()
 
     def load_expenses(self, filepath):
         raise NotImplementedError
