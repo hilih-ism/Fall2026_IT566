@@ -4,3 +4,4 @@
 *.yaml text eol=lf
 Pipfile text eol=lf
 Pipfile.lock text eol=lf
+main.py text eol=lf
